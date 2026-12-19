@@ -347,11 +347,11 @@ module.exports = function (self) {
 			},
 		},
 		toggle_backup: {
-			name: 'Toggle backup channel',
+			name: 'Toggle backup channel, or if allocate keypad to spare backup button is engaged, allocate channel to spare backup',
 			options: [
 				{
 					type: 'number',
-					label: 'Main channel',
+					label: 'Channel',
 					id: 'channel',
 					min: 1,
 					max: 500,
@@ -360,12 +360,32 @@ module.exports = function (self) {
 				},
 			],
 			callback: async (action) => {
-				sendOscMessage('/togglebackup', [
-					{
-						type: 'i',
-						value: parseInt(action.options.channel),
-					},
-				])
+				if (self.keypadMode == 'spare') {
+					// send 
+					sendOscMessage('/allocatespare', [
+						{
+							type: 'i',
+							value: action.options.channel,
+						},
+					])
+
+					self.keypadJumpCue = ''
+					self.keypadMode = 'cue'
+
+					self.setVariableValues({
+						keypad_jump_entry: '',
+						keypad_spare_entry: '',
+					})
+
+					self.checkFeedbacks('keypad_cue_entry', 'keypad_spare_entry')
+				} else {
+					sendOscMessage('/togglebackup', [
+						{
+							type: 'i',
+							value: parseInt(action.options.channel),
+						},
+					])
+				}
 			},
 		},
 		allocate_spare: {
@@ -400,6 +420,186 @@ module.exports = function (self) {
 			name: 'Remove spare allocation',
 			callback: async (action) => {
 				sendOscMessage('/removespare', [])
+			},
+		},
+		increment_dca: {
+			name: 'Increment selected DCA',
+			callback: async (action) => {
+				if (self.dcaList.length == 0) {
+					self.selectedDCA = 0;
+				} else {
+					var tempDCA = self.selectedDCA
+					while (true) {
+						tempDCA++;
+						if (tempDCA > 12) {
+							self.selectedDCA = 0
+							break
+						}
+
+						if (self.dcaList.includes(tempDCA)) {
+							self.selectedDCA = tempDCA
+							break
+						}
+					}
+				}
+
+				if (self.selectedDCA == 0) {
+					self.setVariableValues({
+						selected_dca_label: "OFF",
+					})
+				} else if (self.selectedDCA in self.statusDCALabel) {
+					self.setVariableValues({
+						selected_dca_label: "DCA " + self.selectedDCA + "\n" + self.statusDCALabel[self.selectedDCA],
+					})
+				} else {
+					self.setVariableValues({
+						selected_dca_label: "DCA " + self.selectedDCA,
+					})
+				}
+
+				self.checkFeedbacks('dca_assigned_ch', 'other_dca_assigned_ch', 'no_dca_assigned_ch', 'dca_selected')
+			},
+		},
+		decrement_dca: {
+			name: 'Decrement selected DCA',
+			callback: async (action) => {
+				if (self.dcaList.length == 0) {
+					self.selectedDCA = 0;
+				} else {
+					var tempDCA = self.selectedDCA
+					while (true) {
+						tempDCA--;
+						if (tempDCA < 0) {
+							tempDCA = 13
+							continue
+						}
+
+						if (self.dcaList.includes(tempDCA) || tempDCA == 0) {
+							self.selectedDCA = tempDCA
+							break
+						}
+					}
+				}
+
+				if (self.selectedDCA == 0) {
+					self.setVariableValues({
+						selected_dca_label: "OFF",
+					})
+				} else if (self.selectedDCA in self.statusDCALabel) {
+					self.setVariableValues({
+						selected_dca_label: "DCA " + self.selectedDCA + "\n" + self.statusDCALabel[self.selectedDCA],
+					})
+				} else {
+					self.setVariableValues({
+						selected_dca_label: "DCA " + self.selectedDCA,
+					})
+				}
+
+				self.checkFeedbacks('dca_assigned_ch', 'other_dca_assigned_ch', 'no_dca_assigned_ch', 'dca_selected')
+			},
+		},
+		select_dca: {
+			name: 'Select DCA',
+			options: [
+				{
+					type: 'number',
+					label: 'DCA',
+					id: 'dca',
+					min: 1,
+					max: 12,
+					required: true,
+					default: 1,
+				},
+			],
+			callback: async (action) => {
+				var newDCA = parseInt(action.options.dca)
+
+				// tap selected DCA again to select no DCA
+				if (newDCA == self.selectedDCA)
+					newDCA = 0;
+
+				if (self.dcaList.includes(newDCA) || newDCA == 0) {
+					self.selectedDCA = newDCA
+
+					if (self.selectedDCA == 0) {
+						self.setVariableValues({
+							selected_dca_label: "OFF",
+						})
+					} else if (self.selectedDCA in self.statusDCALabel) {
+						self.setVariableValues({
+							selected_dca_label: "DCA " + self.selectedDCA + "\n" + self.statusDCALabel[self.selectedDCA],
+						})
+					} else {
+						self.setVariableValues({
+							selected_dca_label: "DCA " + self.selectedDCA,
+						})
+					}
+				}
+
+				self.checkFeedbacks('dca_assigned_ch', 'other_dca_assigned_ch', 'no_dca_assigned_ch', 'dca_selected')
+			},
+		},
+		assign_channel: {
+			name: 'Assign channel to selected DCA, or if allocate keypad to spare backup button is engaged, allocate channel to spare backup',
+			options: [
+				{
+					type: 'number',
+					label: 'Channel',
+					id: 'channel',
+					min: 1,
+					max: 500,
+					required: true,
+					default: 1,
+				},
+			],
+			callback: async (action) => {
+				if (self.keypadMode == 'spare') {
+					// send 
+					sendOscMessage('/allocatespare', [
+						{
+							type: 'i',
+							value: action.options.channel,
+						},
+					])
+
+					self.keypadJumpCue = ''
+					self.keypadMode = 'cue'
+
+					self.setVariableValues({
+						keypad_jump_entry: '',
+						keypad_spare_entry: '',
+					})
+
+					self.checkFeedbacks('keypad_cue_entry', 'keypad_spare_entry')
+				} else {
+					if (self.selectedDCA == 0) {
+						// unassign
+						sendOscMessage('/channel/' + action.options.channel + '/dca', [
+							{
+								type: 'i',
+								value: 0,
+							},
+						])
+					} else if (action.options.channel in self.statusAssign) {
+						if (self.statusAssign[action.options.channel] != self.selectedDCA) {
+							// different DCA or off = pass as-is
+							sendOscMessage('/channel/' + action.options.channel + '/dca', [
+								{
+									type: 'i',
+									value: parseInt(self.selectedDCA),
+								},
+							])
+						} else {
+							// same DCA = unassign
+							sendOscMessage('/channel/' + action.options.channel + '/dca', [
+								{
+									type: 'i',
+									value: 0,
+								},
+							])
+						}
+					}
+				}
 			},
 		},
 	})

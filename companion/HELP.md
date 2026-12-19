@@ -20,3 +20,5 @@ Check out the [TheatreMix website](https://theatremix.com/) for further informat
 - Toggle backup channels
 - Allocate / Toggle / Remove spare backup channel
 - Record / Clone level offsets
+- Monitor / Assign channels
+- Increment / Decrement selected DCA

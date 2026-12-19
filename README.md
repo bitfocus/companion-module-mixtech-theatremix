@@ -2,6 +2,11 @@
 
 See HELP.md for more information about this module.
 
+**Version 2.2**
+
+- Added channel DCA assignment and monitoring feedbacks (supported in TheatreMix v3.7)
+- Added variables for current cue text, next cue number, next cue text, spare backup allocation, channel labels, and DCA labels (supported in TheatreMix v3.7)
+
 **Version 2.1**
 
 - Added mark cue commands (notes supported in TheatreMix v3.3)
