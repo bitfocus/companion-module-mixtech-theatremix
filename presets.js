@@ -920,5 +920,335 @@ module.exports = function (self) {
 		],
 	}
 
+	// monitoring
+	for (var c = 1; c <= 32; c++) {
+		presets['monitor_ch' + c] = {
+			type: 'button',
+			category: 'Monitoring',
+			name: 'Monitor channel ' + c,
+			style: {
+				text: '$(theatremix:status_ch' + c + '_label)',
+				size: '18',
+				color: combineRgb(255, 255, 255),
+				bgcolor: combineRgb(0, 0, 0)
+			},
+			steps: [
+				{
+					down: [
+						{
+							actionId: 'toggle_backup',
+							options: {
+								channel: c,
+							},
+						},
+					],
+				},
+			],
+			feedbacks: [
+				{
+					feedbackId: 'channel_quiet',
+					options: {
+						channel: c,
+						spare: false,
+					},
+					style: {
+						bgcolor: combineRgb(0, 0, 85),
+					},
+				},
+				{
+					feedbackId: 'channel_clip',
+					options: {
+						channel: c,
+						spare: false,
+					},
+					style: {
+						bgcolor: combineRgb(170, 0, 0),
+					},
+				},
+				{
+					feedbackId: 'channel_active',
+					options: {
+						channel: c,
+						spare: false,
+					},
+					style: {
+						color: combineRgb(0, 255, 0),
+					},
+				},
+				{
+					feedbackId: 'channel_standby',
+					options: {
+						channel: c,
+						spare: false,
+					},
+					style: {
+						color: combineRgb(64, 64, 64),
+					},
+				},
+				{
+					feedbackId: 'spare_allocated_ch',
+					options: {
+						channel: c,
+					},
+					style: {
+						png64: Icons.ICON_SPARE_ALLOCATED,
+					},
+				},
+			],
+		}
+	}
+
+	presets['monitor_ch_spare'] = {
+		type: 'button',
+		category: 'Monitoring',
+		name: 'Monitor allocated spare channel',
+		style: {
+			text: '$(theatremix:status_spare_label)',
+			size: '18',
+			color: combineRgb(255, 255, 255),
+			bgcolor: combineRgb(0, 0, 0)
+		},
+		steps: [
+			{
+				down: [
+					{
+						actionId: 'toggle_spare',
+					},
+				],
+			},
+		],
+		feedbacks: [
+			{
+				feedbackId: 'channel_quiet',
+				options: {
+					channel: 1,
+					spare: true,
+				},
+				style: {
+					bgcolor: combineRgb(0, 0, 85),
+				},
+			},
+			{
+				feedbackId: 'channel_clip',
+				options: {
+					channel: 1,
+					spare: true,
+				},
+				style: {
+					bgcolor: combineRgb(170, 0, 0),
+				},
+			},
+			{
+				feedbackId: 'channel_active',
+				options: {
+					channel: 1,
+					spare: true,
+				},
+				style: {
+					color: combineRgb(0, 255, 0),
+				},
+			},
+			{
+				feedbackId: 'channel_standby',
+				options: {
+					channel: 1,
+					spare: true,
+				},
+				style: {
+					color: combineRgb(64, 64, 64),
+				},
+			},
+		],
+	}
+
+	presets['allocate_tile'] = {
+		type: 'button',
+		category: 'Monitoring',
+		name: 'Allocate keypad channel to spare backup',
+		style: {
+			text: '',
+			size: '24',
+			color: combineRgb(255, 255, 255),
+			bgcolor: combineRgb(0, 0, 0),
+			png64: Icons.ICON_BACKUP_SPARE_TILE_ALLOCATE,
+		},
+		steps: [
+			{
+				down: [
+					{
+						actionId: 'keypad_spare',
+					},
+				],
+			},
+		],
+		feedbacks: [
+			{
+				feedbackId: 'keypad_spare_entry',
+				style: {
+					bgcolor: combineRgb(0, 0, 85),
+				},
+			},
+		],
+	}
+
+	presets['remove_spare2'] = {
+		type: 'button',
+		category: 'Monitoring',
+		name: 'Remove spare allocation',
+		style: {
+			text: '',
+			size: 'auto',
+			color: combineRgb(0, 0, 0),
+			bgcolor: combineRgb(0, 0, 85),
+			png64: Icons.ICON_BACKUP_SPARE_REMOVE,
+		},
+		steps: [
+			{
+				down: [
+					{
+						actionId: 'remove_spare',
+					},
+				],
+			},
+		],
+	}
+
+	// DCA assignments
+	for (var c = 1; c <= 32; c++) {
+		presets['assign_ch' + c] = {
+			type: 'button',
+			category: 'DCA Assignments',
+			name: 'Assign channel ' + c + ' to selected DCA',
+			style: {
+				text: '$(theatremix:status_ch' + c + '_label)',
+				size: '18',
+				color: combineRgb(255, 255, 255),
+				bgcolor: combineRgb(0, 0, 0),
+				png64: Icons.ICON_ASSIGN,
+			},
+			steps: [
+				{
+					down: [
+						{
+							actionId: 'assign_channel',
+							options: {
+								channel: c,
+							},
+						},
+					],
+				},
+			],
+			feedbacks: [
+				{
+					feedbackId: 'dca_assigned_ch',
+					options: {
+						channel: c,
+					},
+					style: {
+						bgcolor: combineRgb(110, 80, 0),
+					},
+				},
+				{
+					feedbackId: 'other_dca_assigned_ch',
+					options: {
+						channel: c,
+					},
+					style: {
+						color: combineRgb(64, 64, 64),
+					},
+				},
+				{
+					feedbackId: 'no_dca_assigned_ch',
+					options: {
+						channel: c,
+					},
+					style: {
+						
+						bgcolor: combineRgb(30, 30, 30),
+					},
+				},
+			],
+		}
+	}
+
+	for (var dca = 1; dca <= 12; dca++) {
+		presets['select_dca' + dca] = {
+			type: 'button',
+			category: 'DCA Assignments',
+			name: 'Select DCA ' + dca,
+			style: {
+				text: '$(theatremix:status_dca' + dca + '_label)',
+				size: '14',
+				color: combineRgb(255, 255, 255),
+				bgcolor: combineRgb(0, 0, 0),
+			},
+			steps: [
+				{
+					down: [
+						{
+							actionId: 'select_dca',
+							options: {
+								dca: dca,
+							},
+						},
+					],
+				},
+			],
+			feedbacks: [
+				{
+					feedbackId: 'dca_selected',
+					options: {
+						dca: dca,
+					},
+					style: {
+						bgcolor: combineRgb(96, 0, 39),
+					},
+				},
+			],
+		}
+	}
+
+	presets['decrement_dca'] = {
+		type: 'button',
+		category: 'DCA Assignments',
+		name: 'Select previous DCA',
+		style: {
+			text: '$(theatremix:selected_dca_label)\\n⇐',
+			size: '14',
+			color: combineRgb(255, 255, 255),
+			bgcolor: combineRgb(96, 0, 39),
+		},
+		steps: [
+			{
+				down: [
+					{
+						actionId: 'decrement_dca',
+					},
+				],
+			},
+		],
+	}
+
+	presets['increment_dca'] = {
+		type: 'button',
+		category: 'DCA Assignments',
+		name: 'Select next DCA',
+		style: {
+			text: '$(theatremix:selected_dca_label)\\n⇒',
+			size: '14',
+			color: combineRgb(255, 255, 255),
+			bgcolor: combineRgb(96, 0, 39),
+		},
+		steps: [
+			{
+				down: [
+					{
+						actionId: 'increment_dca',
+					},
+				],
+			},
+		],
+	}
+
 	self.setPresetDefinitions(presets)
 }
